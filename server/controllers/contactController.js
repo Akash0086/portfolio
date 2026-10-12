@@ -1,10 +1,17 @@
 import Message from "../models/Message.js";
+import { sendContactNotification } from "../utils/notify.js";
 
 // POST /api/contact — public, rate-limited at the route layer.
 export async function submitContact(req, res, next) {
   try {
     const { name, email, message } = req.body;
     const saved = await Message.create({ name, email, message });
+
+    // Email the site owner. Deliberately NOT awaited: the visitor gets their
+    // answer right away, and a failed email can never break the form (the
+    // message is already safely saved above).
+    Promise.resolve(sendContactNotification({ name, email, message })).catch(() => {});
+
     return res.status(201).json({
       message: "Message received. Thanks for reaching out!",
       id: saved._id,

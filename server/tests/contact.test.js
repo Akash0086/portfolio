@@ -8,7 +8,11 @@ vi.mock("../models/Message.js", () => ({
 vi.mock("../models/Admin.js", () => ({
   default: { findById: vi.fn() },
 }));
+vi.mock("../utils/notify.js", () => ({
+  sendContactNotification: vi.fn().mockResolvedValue({ sent: true }),
+}));
 
+import { sendContactNotification } from "../utils/notify.js";
 import Message from "../models/Message.js";
 import Admin from "../models/Admin.js";
 import app from "../app.js";
@@ -19,6 +23,7 @@ const validToken = () => jwt.sign({ id: "abc123" }, process.env.JWT_SECRET, { ex
 describe("POST /api/contact (public)", () => {
   beforeEach(() => {
     Message.create.mockReset();
+    sendContactNotification.mockClear();
   });
 
   it("rejects an empty or invalid body with 422 and field errors", async () => {
@@ -27,6 +32,7 @@ describe("POST /api/contact (public)", () => {
     const fields = res.body.errors.map((e) => e.field);
     expect(fields).toEqual(expect.arrayContaining(["name", "email", "message"]));
     expect(Message.create).not.toHaveBeenCalled();
+    expect(sendContactNotification).not.toHaveBeenCalled();
   });
 
   it("saves a valid message and keeps the email exactly as typed", async () => {
@@ -41,6 +47,23 @@ describe("POST /api/contact (public)", () => {
       email: "jane.recruiter@gmail.com", // dots are not removed
       message: "Hello",
     });
+    expect(sendContactNotification).toHaveBeenCalledWith({
+      name: "Jane",
+      email: "jane.recruiter@gmail.com",
+      message: "Hello",
+    });
+  });
+
+  it("still saves and answers 201 even if sending the email fails", async () => {
+    Message.create.mockResolvedValue({ _id: "m2" });
+    sendContactNotification.mockRejectedValueOnce(new Error("email service down"));
+
+    const res = await request(app)
+      .post("/api/contact")
+      .send({ name: "Sam", email: "sam@test.com", message: "Hi" });
+
+    expect(res.status).toBe(201);
+    expect(Message.create).toHaveBeenCalledTimes(1);
   });
 
   it("rejects a message longer than 2000 characters", async () => {
