@@ -2,12 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 const STORAGE_KEY = "portfolio-theme";
 
-/**
- * Theme hook.
- * - Default: light, unless the user has a saved preference or system prefers dark.
- * - Persists the choice to localStorage.
- * - Applies [data-theme] on <html> so CSS variables switch.
- */
+
 export function useTheme() {
   const [theme, setTheme] = useState(() => getInitialTheme());
 

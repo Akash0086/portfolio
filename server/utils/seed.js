@@ -38,7 +38,7 @@ const Projects = [
       "JWT",
       "Stripe",
     ],
-    githubUrl: "",
+    githubUrl: "https://github.com/Akash0086/E_Commerce",
     liveUrl: "",
     featured: true,
   },
