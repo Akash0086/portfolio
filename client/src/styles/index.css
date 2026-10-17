@@ -520,6 +520,15 @@ main {
   }
 }
 
+.state__hint {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.state__retry {
+  margin-top: 12px;
+}
+
 /* ---- Contact ---- */
 .contact__grid {
   display: grid;

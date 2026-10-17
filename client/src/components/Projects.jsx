@@ -10,8 +10,15 @@ function GithubIcon() {
 
 function ExternalIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
       <polyline points="15 3 21 3 21 9" />
       <line x1="10" y1="14" x2="21" y2="3" />
@@ -20,24 +27,45 @@ function ExternalIcon() {
 }
 
 export default function Projects() {
-  const { projects, loading, error } = useProjects();
+  const { projects, loading, slow, error, refetch } = useProjects();
 
   return (
-    <section className="section" id="projects" aria-labelledby="projects-heading">
+    <section
+      className="section"
+      id="projects"
+      aria-labelledby="projects-heading"
+    >
       <div className="container">
-        <h2 className="section__title" id="projects-heading">Projects</h2>
-        <p className="section__lead">A few things I've built. Pulled live from my own API.</p>
+        <h2 className="section__title" id="projects-heading">
+          Projects
+        </h2>
+        <p className="section__lead">
+          A collection of projects I've built, with live data fetched from my own API.
+        </p>
 
         {loading && (
           <div className="state" role="status" aria-live="polite">
             <div className="spinner" aria-hidden="true" />
             Loading projects…
+            {slow && (
+              <p className="state__hint">
+                Waking up the server (free hosting sleeps when idle). This can
+                take up to a minute, please wait.
+              </p>
+            )}
           </div>
         )}
 
         {!loading && error && (
           <div className="state state--error" role="alert">
-            {error}
+            <p>{error}</p>
+            <button
+              type="button"
+              className="btn btn--outline state__retry"
+              onClick={refetch}
+            >
+              Try again
+            </button>
           </div>
         )}
 
@@ -53,21 +81,34 @@ export default function Projects() {
                 <p className="project-card__desc">{p.description}</p>
 
                 {p.techStack?.length > 0 && (
-                  <ul className="tags project-card__tags" aria-label="Tech stack">
+                  <ul
+                    className="tags project-card__tags"
+                    aria-label="Tech stack"
+                  >
                     {p.techStack.map((t) => (
-                      <li className="tag" key={t}>{t}</li>
+                      <li className="tag" key={t}>
+                        {t}
+                      </li>
                     ))}
                   </ul>
                 )}
 
                 <div className="project-card__links">
                   {p.githubUrl && (
-                    <a href={p.githubUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={p.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <GithubIcon /> Code
                     </a>
                   )}
                   {p.liveUrl && (
-                    <a href={p.liveUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={p.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <ExternalIcon /> Live
                     </a>
                   )}

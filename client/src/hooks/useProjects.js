@@ -1,36 +1,51 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchProjects } from "../services/api.js";
 
-/**
- * Fetches projects from the backend with explicit loading/error states.
- * Returns { projects, loading, error, refetch }.
- */
 export function useProjects() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState(null);
+  const requestId = useRef(0);
 
-  async function load() {
+  const load = useCallback(async () => {
+    const id = ++requestId.current; // only the latest request may update state
     setLoading(true);
+    setSlow(false);
     setError(null);
+
+    // after 3s still waiting -> flag "slow" so UI can show the waking-up note
+    const slowTimer = setTimeout(() => {
+      if (id === requestId.current) setSlow(true);
+    }, 3000);
+
     try {
       const data = await fetchProjects();
+      if (id !== requestId.current) return;
       setProjects(Array.isArray(data) ? data : []);
     } catch (err) {
-      // Prefer the server's message; fall back to a generic note.
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Could not load projects right now.";
-      setError(msg);
+      if (id !== requestId.current) return;
+      const isTimeout = err?.code === "ECONNABORTED";
+      setError(
+        isTimeout
+          ? "The server is taking too long to respond. Please try again."
+          : err?.response?.data?.message || "Could not load projects right now."
+      );
     } finally {
-      setLoading(false);
+      clearTimeout(slowTimer);
+      if (id === requestId.current) {
+        setLoading(false);
+        setSlow(false);
+      }
     }
-  }
+  }, []);
 
   useEffect(() => {
     load();
-  }, []);
+    return () => {
+      requestId.current++; // invalidate in-flight request on unmount
+    };
+  }, [load]);
 
-  return { projects, loading, error, refetch: load };
+  return { projects, loading, slow, error, refetch: load };
 }
