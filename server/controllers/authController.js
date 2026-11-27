@@ -1,14 +1,6 @@
 import jwt from "jsonwebtoken";
 import Admin from "../models/Admin.js";
 
-/**
- * POST /api/auth/login
- * Body: { email, password }
- * Returns: { token, admin: { id, email } }
- *
- * The login route itself is rate-limited (5 attempts / 15 min) at the route layer
- * to slow down brute-force attacks on the admin account.
- */
 export async function login(req, res, next) {
   try {
     const { email, password } = req.body;

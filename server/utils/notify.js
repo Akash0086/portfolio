@@ -1,15 +1,3 @@
-// Sends YOU an email when someone submits the contact form.
-//
-// Uses Resend's HTTP API (plain fetch, no extra package). Render's free plan
-// blocks the usual SMTP ports, so SMTP/Nodemailer would not work there.
-//
-// Design rules:
-//  - It NEVER throws. A failed email must not break the contact form.
-//  - If RESEND_API_KEY or NOTIFY_EMAIL is not set (for example on your laptop),
-//    it quietly does nothing.
-//  - Plain-text email only, and user input is cleaned of line breaks in the
-//    subject and reply-to, so a visitor cannot inject extra email headers.
-
 const RESEND_URL = "https://api.resend.com/emails";
 
 // Remove line breaks / control characters and cut to a safe length.
@@ -25,9 +13,7 @@ export async function sendContactNotification({ name, email, message }) {
   const to = process.env.NOTIFY_EMAIL;
   if (!apiKey || !to) return { sent: false, reason: "not-configured" };
 
-  // onboarding@resend.dev is Resend's test sender: it can only deliver to the
-  // email address your Resend account was created with (so NOTIFY_EMAIL must
-  // be that address) until you verify your own domain.
+
   const from = process.env.NOTIFY_FROM || "Portfolio <onboarding@resend.dev>";
 
   const safeName = clean(name, 80);
@@ -54,8 +40,6 @@ export async function sendContactNotification({ name, email, message }) {
     });
 
     if (!res.ok) {
-      // Resend explains problems in the response body (for example the
-      // "you can only send testing emails to your own address" 403).
       const detail = (await res.text().catch(() => "")).slice(0, 200);
       console.error(`Notification email failed: HTTP ${res.status} ${detail}`);
       return { sent: false, reason: `http-${res.status}` };

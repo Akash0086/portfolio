@@ -1,13 +1,6 @@
 /**
  * Seed script.
  *   node utils/seed.js
- *
- * - Inserts sample projects (placeholder data — replace with your own).
- * - Creates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD env vars.
- *   Uses Admin.create() so the bcrypt pre-save hashing hook actually runs.
- *   NEVER logs the password.
- *
- * Idempotent-ish: re-running will skip docs that already exist by title/email.
  */
 import "dotenv/config";
 import mongoose from "mongoose";
@@ -22,7 +15,7 @@ const Projects = [
       "Built a full-stack task management app where users create, update, delete, and organize tasks. Developed the REST APIs with Node.js and Express.js and stored tasks in MongoDB, with a React frontend.",
     techStack: ["Node.js", "Express.js", "MongoDB", "React", "JavaScript"],
     githubUrl: "https://github.com/Akash0086/ToDo-App",
-    liveUrl: "",
+    liveUrl: "https://dmyooievjdspk.cloudfront.net/",
     featured: false,
   },
   {
@@ -39,7 +32,7 @@ const Projects = [
       "Stripe",
     ],
     githubUrl: "https://github.com/Akash0086/E_Commerce",
-    liveUrl: "",
+    liveUrl: "https://e-commerce-3yrk.vercel.app/",
     featured: true,
   },
   {

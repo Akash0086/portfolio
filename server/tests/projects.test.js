@@ -37,11 +37,14 @@ beforeEach(() => {
 describe("GET /api/projects (public)", () => {
   it("returns the project list without needing a token", async () => {
     const list = [{ title: "A" }, { title: "B" }];
-    Project.find.mockReturnValue({ sort: vi.fn().mockResolvedValue(list) });
+    const sort = vi.fn().mockResolvedValue(list);
+    Project.find.mockReturnValue({ sort });
 
     const res = await request(app).get("/api/projects");
     expect(res.status).toBe(200);
     expect(res.body).toEqual(list);
+    // Higher priority first, then newest first.
+    expect(sort).toHaveBeenCalledWith({ priority: -1, createdAt: -1 });
   });
 
   it("returns 404 when the project id does not exist", async () => {
@@ -90,6 +93,24 @@ describe("protected project routes", () => {
       .send({ ...validProject, githubUrl: "not a url" });
     expect(res.status).toBe(422);
     expect(res.body.errors.some((e) => e.field === "githubUrl")).toBe(true);
+  });
+
+  it("POST with a non-numeric priority returns 422", async () => {
+    const res = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({ ...validProject, priority: "high" });
+    expect(res.status).toBe(422);
+    expect(res.body.errors.some((e) => e.field === "priority")).toBe(true);
+  });
+
+  it("POST accepts a numeric priority", async () => {
+    Project.create.mockResolvedValue({ _id: "p2", ...validProject, priority: 100 });
+    const res = await request(app)
+      .post("/api/projects")
+      .set(auth())
+      .send({ ...validProject, priority: 100 });
+    expect(res.status).toBe(201);
   });
 
   it("POST with a description over 400 characters returns 422", async () => {

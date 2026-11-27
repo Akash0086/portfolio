@@ -1,9 +1,9 @@
 import Project from "../models/Project.js";
 
-// GET /api/projects  — public, newest first.
+// GET /api/projects  — public. Higher priority first, then newest first.
 export async function getProjects(_req, res, next) {
   try {
-    const projects = await Project.find().sort({ createdAt: -1 });
+    const projects = await Project.find().sort({ priority: -1, createdAt: -1 });
     return res.status(200).json(projects);
   } catch (err) {
     next(err);

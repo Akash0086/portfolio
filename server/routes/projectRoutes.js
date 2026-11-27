@@ -40,6 +40,7 @@ router.post(
       .isURL()
       .withMessage("liveUrl must be a valid URL"),
     body("featured").optional().isBoolean(),
+    body("priority").optional().isInt().withMessage("priority must be a whole number"),
   ],
   validate,
   createProject
@@ -55,6 +56,7 @@ router.put(
     body("githubUrl").optional({ values: "falsy" }).trim().isURL(),
     body("liveUrl").optional({ values: "falsy" }).trim().isURL(),
     body("featured").optional().isBoolean(),
+    body("priority").optional().isInt().withMessage("priority must be a whole number"),
   ],
   validate,
   updateProject

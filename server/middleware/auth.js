@@ -1,10 +1,6 @@
 import jwt from "jsonwebtoken";
 import Admin from "../models/Admin.js";
 
-/**
- * Protect a route: require a valid Bearer JWT.
- * Handles missing header, malformed header, and invalid/expired tokens.
- */
 export async function protect(req, res, next) {
   try {
     const authHeader = req.headers.authorization || "";

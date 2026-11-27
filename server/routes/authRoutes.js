@@ -15,8 +15,6 @@ const loginLimiter = rateLimit({
   message: { message: "Too many login attempts, please try again later." },
 });
 
-// Note: no normalizeEmail() on purpose. It rewrites addresses (for example it
-// removes dots in Gmail), so a stored admin email could stop matching at login.
 router.post(
   "/login",
   loginLimiter,

@@ -1,11 +1,3 @@
-/**
- * Placeholder personal data. Replace these values with your own.
- * Links come from env vars (see .env.example) so you don't hardcode them.
- *
- * NOTE: Projects are NOT here — they are fetched from the backend API
- * (see services/api.js + hooks/useProjects.js).
- */
-
 const env = import.meta.env;
 
 export const profile = {
@@ -28,7 +20,6 @@ export const about = {
   },
 };
 
-// Grouped skill tags. No progress bars — just tags, as requested.
 export const skillGroups = [
   {
     title: "Backend",
@@ -55,7 +46,6 @@ export const skillGroups = [
   },
 ];
 
-// Public links — sourced from env vars so deployment needs no code edit.
 export const links = {
   email: env.VITE_CONTACT_EMAIL || "jai@example.com",
   github: env.VITE_GITHUB_URL || "https://github.com/yourusername",

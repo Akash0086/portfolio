@@ -36,11 +36,17 @@ const projectSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Display order: HIGHER numbers are shown FIRST. Projects without a
+    // priority (older documents) come after all projects that have one.
+    priority: {
+      type: Number,
+      default: 0,
+    },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
-// getProjects sorts by newest first, so index that sort key (descending).
-projectSchema.index({ createdAt: -1 });
+// getProjects sorts by priority (high first), then newest first; index that sort.
+projectSchema.index({ priority: -1, createdAt: -1 });
 
 export default mongoose.model("Project", projectSchema);

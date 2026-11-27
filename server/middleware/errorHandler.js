@@ -1,12 +1,3 @@
-/**
- * Centralized error handler.
- * - Handles Mongoose validation/cast errors and duplicate keys specifically.
- * - For anything else, 4xx errors keep their message (they are intentional),
- *   but 5xx errors return a generic message in production so internal details
- *   (DB errors, file paths, stack hints) never reach the client.
- * - The full error (with stack) is always logged server-side.
- * Must be registered AFTER all routes (it's the final middleware).
- */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
   const isProd = process.env.NODE_ENV === "production";
@@ -46,7 +37,6 @@ export function errorHandler(err, req, res, next) {
   return res.status(status).json({ message });
 }
 
-/** 404 handler for unmatched routes. */
 export function notFound(req, res, next) {
   res.status(404).json({ message: "Route not found" });
 }

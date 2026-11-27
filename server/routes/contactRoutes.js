@@ -16,9 +16,6 @@ const contactLimiter = rateLimit({
   message: { message: "Too many messages from this IP, please try again later." },
 });
 
-// Public: submit a message.
-// Note: no normalizeEmail() on purpose — it rewrites addresses (e.g. removes
-// dots in Gmail), which can break replying to the sender.
 router.post(
   "/",
   contactLimiter,
@@ -35,7 +32,6 @@ router.post(
   submitContact
 );
 
-// Admin only: read received messages (JWT required).
 router.get("/", protect, listMessages);
 
 export default router;
